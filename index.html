@@ -188,6 +188,39 @@
       background: #fbfcfd;
     }
 
+    .route-legend {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      border: 1px solid #e6eaef;
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #fbfcfd;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .legend-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .legend-line {
+      width: 24px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ink);
+    }
+
+    .legend-distance {
+      color: var(--ink);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
     .pin-dot {
       width: 18px;
       height: 18px;
@@ -331,6 +364,16 @@
       margin-bottom: 24px;
     }
 
+    .resort-section {
+      margin-bottom: 28px;
+    }
+
+    .resort-section-title {
+      font-size: 30px;
+      line-height: 1.2;
+      margin: 6px 0 12px;
+    }
+
     .resort-card {
       overflow: hidden;
       display: flex;
@@ -378,9 +421,36 @@
       font-weight: 800;
     }
 
+    .region-title {
+      font-size: 25px;
+      line-height: 1.15;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
     .resort-card h3 {
       font-size: 19px;
       line-height: 1.35;
+    }
+
+    .resort-card dl {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .resort-card dt {
+      float: left;
+      color: var(--ink);
+      font-weight: 900;
+      margin-right: 6px;
+    }
+
+    .resort-card dd {
+      margin: 0;
     }
 
     .resort-card p {
@@ -572,6 +642,22 @@
         font-size: 18px;
       }
 
+      .region-title {
+        font-size: 24px;
+      }
+
+      .resort-section-title {
+        font-size: 26px;
+      }
+
+      .legend-item {
+        grid-template-columns: 22px minmax(0, 1fr);
+      }
+
+      .legend-distance {
+        grid-column: 2;
+      }
+
       .resort-card p,
       .price {
         font-size: 13px;
@@ -658,6 +744,9 @@
           <h2>지도와 동선</h2>
           <div class="map-wrap">
             <div id="baliMap" role="img" aria-label="발리 주요 지역 핀과 선택 동선"></div>
+            <div class="route-legend" id="routeLegend">
+              <div>동선 버튼을 누르면 구간별 자동차 경로와 거리가 표시됩니다.</div>
+            </div>
             <div class="map-fallback">
               지도 로딩이 안 되면 기본 동선은 DPS 공항/Tuban -> 우붓 -> 스미냑 -> 사누르입니다.
             </div>
@@ -713,7 +802,7 @@
           <p>고가 리조트만 보이지 않도록 중급/가성비 후보를 섞었습니다. 가격은 2026년 8월 성수기 변동을 감안한 대략 범위이며, 카드의 예약 플랫폼 링크에서 같은 날짜로 다시 확인해야 합니다.</p>
         </div>
       </div>
-      <div class="resort-grid" id="coreResorts"></div>
+      <div id="coreResorts"></div>
       <div class="page-arrows">
         <button class="page-tab" data-page="areaPage">이전: 스미냑 대체지</button>
         <button class="page-tab" data-page="finalStayPage">다음: 마지막 지역 숙소</button>
@@ -727,7 +816,7 @@
           <p>마지막 날은 추가 1박 없이 체크아웃 후 짐 보관을 전제로 봅니다. 그래서 공항 접근성, 체크아웃 후 샤워/스파 가능성, 풀빌라 감성의 균형이 중요합니다.</p>
         </div>
       </div>
-      <div class="resort-grid" id="finalResorts"></div>
+      <div id="finalResorts"></div>
       <div class="page-arrows">
         <button class="page-tab" data-page="coreStayPage">이전: 우붓/스미냑 숙소</button>
         <button class="page-tab" data-page="routePage">처음: 동선 선택</button>
@@ -784,8 +873,20 @@
       beach: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
       city: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=900&q=80",
       food: "https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=900&q=80",
-      pool: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80"
+      pool: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80",
+      jungle: "https://images.unsplash.com/photo-1602002418082-a4443e081dd1?auto=format&fit=crop&w=900&q=80",
+      suite: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80",
+      boutique: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80",
+      terrace: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80"
     };
+
+    function agodaUrl(query, checkIn, los) {
+      return `https://www.agoda.com/search?text=${encodeURIComponent(query)}&checkIn=${checkIn}&los=${los}&rooms=1&adults=2&children=0&currency=KRW`;
+    }
+
+    function mapsSearch(query) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
 
     const areaCards = [
       {
@@ -794,7 +895,7 @@
         price: "추천 체류: 2~3박",
         memo: "레스토랑, 카페, 비치클럽, 쇼핑이 촘촘해서 첫 발리 중간 거점으로 안전합니다. 단점은 상업적이고 로컬감이 약하다는 점입니다.",
         official: "https://www.google.com/maps/search/Seminyak+restaurants+shopping+beach+clubs",
-        map: "https://www.google.com/maps/search/?api=1&query=Seminyak+Bali"
+        map: mapsSearch("Seminyak Bali")
       },
       {
         area: "짱구/Pererenan", name: "감성 카페와 풀빌라형 대체지", image: image.villa,
@@ -802,7 +903,7 @@
         price: "추천 체류: 2~3박",
         memo: "힙한 카페, 서핑, 풀빌라 감성이 좋습니다. Pererenan/Seseh는 짱구보다 덜 복잡하지만 교통과 위치 편차가 큽니다.",
         official: "https://www.google.com/maps/search/Canggu+Pererenan+cafes+beach+clubs",
-        map: "https://www.google.com/maps/search/?api=1&query=Pererenan+Bali"
+        map: mapsSearch("Pererenan Bali")
       },
       {
         area: "사누르", name: "조용한 해변과 로컬 식당", image: image.sanur,
@@ -810,7 +911,7 @@
         price: "추천 체류: 2~4박",
         memo: "밤문화보다 해변 산책, 로컬 식당, 마사지, 편한 이동에 강합니다. 스미냑의 대체라기보다 마지막 마무리 지역으로 더 좋습니다.",
         official: "https://www.google.com/maps/search/Sanur+restaurants+beach+walk+Bali",
-        map: "https://www.google.com/maps/search/?api=1&query=Sanur+Bali"
+        map: mapsSearch("Sanur Bali")
       },
       {
         area: "짐바란", name: "공항 가까운 선셋/해산물", image: image.beach,
@@ -818,7 +919,7 @@
         price: "추천 체류: 1~2박",
         memo: "공항 접근과 선셋 해산물은 좋지만, 스미냑처럼 먹거리/쇼핑/놀거리 밀도는 낮습니다. 마지막 밤에 강한 후보입니다.",
         official: "https://www.google.com/maps/search/Jimbaran+seafood+sunset+Bali",
-        map: "https://www.google.com/maps/search/?api=1&query=Jimbaran+Bali"
+        map: mapsSearch("Jimbaran Bali")
       },
       {
         area: "울루와뚜", name: "절벽뷰와 비치클럽", image: image.pool,
@@ -826,7 +927,7 @@
         price: "추천 체류: 2~3박",
         memo: "신혼여행 비주얼은 가장 강합니다. 하지만 식당/쇼핑을 걸어서 해결하기 어렵고, 숙소 위치에 따라 이동 스트레스가 큽니다.",
         official: "https://www.google.com/maps/search/Uluwatu+beach+club+restaurants",
-        map: "https://www.google.com/maps/search/?api=1&query=Uluwatu+Bali"
+        map: mapsSearch("Uluwatu Bali")
       },
       {
         area: "누사두아", name: "깔끔한 리조트 휴양 대체지", image: image.beach,
@@ -834,58 +935,130 @@
         price: "추천 체류: 2~3박",
         memo: "바다 수영과 대형 리조트 편의가 좋습니다. 대신 로컬감과 개성은 약해서, 이미 우붓 리조트가 있다면 우선순위는 낮습니다.",
         official: "https://www.google.com/maps/search/Nusa+Dua+resorts+restaurants+Bali",
-        map: "https://www.google.com/maps/search/?api=1&query=Nusa+Dua+Bali"
+        map: mapsSearch("Nusa Dua Bali")
       }
     ];
 
     const coreResorts = [
       {
         area: "우붓", name: "Bisma Eight Ubud", image: image.pool,
-        tags: ["부티크", "중심 접근", "Expedia/Agoda 확인"],
-        price: "Expedia 최근가 예시: 약 $233부터, 날짜 재확인",
-        memo: "우붓 중심 접근성과 정글풀 감성이 균형적입니다. Expedia/Agoda에 후기와 객실 사진이 충분해 교차 확인하기 좋습니다.",
-        official: "https://www.expedia.com/Ubud-Hotels-Bisma-Eight-Ubud.h9439677.Hotel-Information",
-        map: "https://www.agoda.com/search?text=Bisma%20Eight%20Ubud"
+        tags: ["부티크", "중심 접근", "정글풀"],
+        price: "8/25 체크인, 3박 Agoda 확인",
+        memo: "우붓 중심 접근성과 리조트 감성이 균형적인 후보입니다.",
+        good: "Bisma 지역이라 중심부 접근이 좋고, 숙소 안에서는 정글풀/부티크 리조트 분위기가 살아납니다.",
+        bad: "초고급 정글 리조트처럼 압도적인 자연감은 약할 수 있고, 인기 기간에는 가성비가 빨리 무너질 수 있습니다.",
+        official: agodaUrl("Bisma Eight Ubud", "2026-08-25", 3),
+        map: mapsSearch("Bisma Eight Ubud")
       },
       {
         area: "우붓", name: "Adiwana Bisma Ubud", image: image.ubud,
-        tags: ["중급", "위치", "Trip/Agoda 확인"],
-        price: "예상 1박 20만~45만 원",
+        tags: ["중급", "위치", "조용함"],
+        price: "8/25 체크인, 3박 Agoda 확인",
         memo: "Bisma 지역의 중급 리조트 후보입니다. 우붓 중심 접근성과 가격 균형을 우선할 때 확인할 만합니다.",
-        official: "https://www.trip.com/hotels/list?city=723&searchword=Adiwana%20Bisma%20Ubud",
-        map: "https://www.agoda.com/search?text=Adiwana%20Bisma%20Ubud"
+        good: "중심부와 너무 멀지 않으면서 조용한 숙박감을 기대할 수 있어 3박 일정에 무난합니다.",
+        bad: "객실 등급별 만족도 차이가 있을 수 있어, 최저가 객실 사진과 욕실 컨디션을 꼭 확인해야 합니다.",
+        official: agodaUrl("Adiwana Bisma Ubud", "2026-08-25", 3),
+        map: mapsSearch("Adiwana Bisma Ubud")
       },
       {
         area: "우붓", name: "Maya Ubud Resort & Spa", image: image.pool,
-        tags: ["리조트", "스파", "공식/OTA 확인"],
-        price: "예상 1박 30만~70만 원",
+        tags: ["리조트", "스파", "자연"],
+        price: "8/25 체크인, 3박 Agoda 확인",
         memo: "우붓 리조트다운 자연감과 스파를 원할 때 안정적인 후보. 리조트 안에서 쉬는 날을 만들기 좋음.",
-        official: "https://www.mayaresorts.com/ubud/",
-        map: "https://www.expedia.com/Hotel-Search?destination=Maya%20Ubud%20Resort%20and%20Spa"
+        good: "리조트 안에서 보내는 시간이 충분히 의미 있는 타입이라 신혼여행 초반 회복 구간과 잘 맞습니다.",
+        bad: "우붓 중심 산책/맛집 접근성은 Bisma 쪽보다 떨어질 수 있어 차량 이동 전제가 필요합니다.",
+        official: agodaUrl("Maya Ubud Resort and Spa", "2026-08-25", 3),
+        map: mapsSearch("Maya Ubud Resort and Spa")
+      },
+      {
+        area: "우붓", name: "Komaneka at Bisma", image: image.jungle,
+        tags: ["신혼여행", "정글뷰", "중상급"],
+        price: "8/25 체크인, 3박 Agoda 확인",
+        memo: "우붓 중심 접근성과 고급 리조트 감성 사이의 균형을 보는 후보입니다.",
+        good: "Bisma 입지, 넓은 객실감, 우붓다운 녹지 분위기를 같이 노릴 수 있습니다.",
+        bad: "가격이 올라가면 Maya/Bisma Eight와 직접 비교해야 하고, 객실 타입별 뷰 차이가 중요합니다.",
+        official: agodaUrl("Komaneka at Bisma Ubud", "2026-08-25", 3),
+        map: mapsSearch("Komaneka at Bisma Ubud")
+      },
+      {
+        area: "우붓", name: "Alaya Resort Ubud", image: image.terrace,
+        tags: ["가성비", "중심", "편의"],
+        price: "8/25 체크인, 3박 Agoda 확인",
+        memo: "리조트 예산을 너무 키우지 않고 우붓 중심 편의를 챙기는 후보입니다.",
+        good: "식당/카페/스파 접근성이 좋아 우붓을 가볍게 돌아보기 편합니다.",
+        bad: "깊은 정글 리조트 감성은 약합니다. 우붓에서 '숙소 자체가 목적'이면 아쉬울 수 있습니다.",
+        official: agodaUrl("Alaya Resort Ubud", "2026-08-25", 3),
+        map: mapsSearch("Alaya Resort Ubud")
+      },
+      {
+        area: "우붓", name: "The Kayon Resort", image: image.boutique,
+        tags: ["조용함", "허니문", "성인취향"],
+        price: "8/25 체크인, 3박 Agoda 확인",
+        memo: "중심부보다 조용한 리조트 체류를 중시할 때 보는 후보입니다.",
+        good: "허니문 분위기, 조용함, 자연감이 강해 우붓 3박을 리조트 중심으로 쓰기 좋습니다.",
+        bad: "중심부 접근은 차량 의존도가 높아집니다. 매일 외출형 일정이면 불편할 수 있습니다.",
+        official: agodaUrl("The Kayon Resort Ubud", "2026-08-25", 3),
+        map: mapsSearch("The Kayon Resort Ubud")
       },
       {
         area: "스미냑", name: "Kanvaz Village Resort Seminyak", image: image.city,
-        tags: ["중급", "Petitenget", "Agoda 확인"],
-        price: "예상 1박 15만~30만 원",
+        tags: ["중급", "Petitenget", "먹거리"],
+        price: "8/28 체크인, 3박 Agoda 확인",
         memo: "스미냑을 유지하되 과한 예산을 피하려면 현실적인 후보입니다. Petitenget 위치라 먹거리 접근성이 좋습니다.",
-        official: "https://www.kanvaz.space/",
-        map: "https://www.agoda.com/search?text=Kanvaz%20Village%20Resort%20Seminyak"
+        good: "스미냑 중에서도 식당/카페/비치클럽 접근성이 좋고, 고가 리조트 대비 예산 관리가 쉽습니다.",
+        bad: "해변 리조트가 아니라 바다 전망/리조트 스케일을 기대하면 아쉽습니다.",
+        official: agodaUrl("Kanvaz Village Resort Seminyak", "2026-08-28", 3),
+        map: mapsSearch("Kanvaz Village Resort Seminyak")
       },
       {
         area: "스미냑", name: "Lloyd's Inn Bali", image: image.pool,
-        tags: ["가성비", "디자인", "OTA 확인"],
-        price: "예상 1박 10만~25만 원",
+        tags: ["가성비", "디자인", "캐주얼"],
+        price: "8/28 체크인, 3박 Agoda 확인",
         memo: "비교적 합리적인 디자인 호텔 후보입니다. 풀빌라 예산을 마지막 지역에 남기고 싶을 때 검토합니다.",
-        official: "https://www.trip.com/hotels/list?city=723&searchword=Lloyd%27s%20Inn%20Bali",
-        map: "https://www.agoda.com/search?text=Lloyd%27s%20Inn%20Bali"
+        good: "가격 부담을 낮추고 감각적인 디자인 숙소 느낌을 얻기 좋습니다.",
+        bad: "신혼여행 리조트 감성은 제한적입니다. 객실 크기와 방음 후기를 꼭 봐야 합니다.",
+        official: agodaUrl("Lloyd's Inn Bali", "2026-08-28", 3),
+        map: mapsSearch("Lloyd's Inn Bali")
       },
       {
         area: "스미냑", name: "Amadea Resort & Villas Seminyak", image: image.seminyak,
-        tags: ["가성비", "Eat Street", "Expedia 확인"],
-        price: "예상 1박 12만~28만 원",
+        tags: ["가성비", "Eat Street", "위치"],
+        price: "8/28 체크인, 3박 Agoda 확인",
         memo: "스미냑 중심부 접근성을 우선할 때 보는 후보입니다. 고급 리조트보다 위치와 가격에 초점을 둡니다.",
-        official: "https://www.expedia.com/Hotel-Search?destination=Amadea%20Resort%20Villas%20Seminyak",
-        map: "https://www.agoda.com/search?text=Amadea%20Resort%20Villas%20Seminyak"
+        good: "Eat Street 쪽 동선이 편해 먹고 마시고 마사지 받는 중간 3박에 실용적입니다.",
+        bad: "번화가 접근성이 장점인 만큼 조용한 휴양감은 약할 수 있습니다.",
+        official: agodaUrl("Amadea Resort and Villas Seminyak", "2026-08-28", 3),
+        map: mapsSearch("Amadea Resort and Villas Seminyak")
+      },
+      {
+        area: "스미냑", name: "The Haven Bali Seminyak", image: image.suite,
+        tags: ["가성비", "넓은 객실", "위치"],
+        price: "8/28 체크인, 3박 Agoda 확인",
+        memo: "가격과 위치를 우선해 스미냑을 실용적으로 쓰는 후보입니다.",
+        good: "쇼핑/식당 접근성과 객실 선택 폭이 있어 비용 조절이 쉽습니다.",
+        bad: "숙소 자체의 특별함은 약합니다. 오래된 객실 배정 가능성을 후기에서 확인해야 합니다.",
+        official: agodaUrl("The Haven Bali Seminyak", "2026-08-28", 3),
+        map: mapsSearch("The Haven Bali Seminyak")
+      },
+      {
+        area: "스미냑", name: "IZE Seminyak by LifestyleRetreats", image: image.boutique,
+        tags: ["도심형", "가성비", "먹거리"],
+        price: "8/28 체크인, 3박 Agoda 확인",
+        memo: "스미냑을 도심형 베이스캠프로 쓰고 숙소 예산을 낮출 때 보는 후보입니다.",
+        good: "Kayu Aya/Eat Street 동선이 강해서 맛집, 카페, 쇼핑 중심 일정에 적합합니다.",
+        bad: "해변 리조트나 조용한 풀빌라 감성은 아닙니다. 수영장/공용부 기대치는 낮춰야 합니다.",
+        official: agodaUrl("IZE Seminyak by LifestyleRetreats", "2026-08-28", 3),
+        map: mapsSearch("IZE Seminyak by LifestyleRetreats")
+      },
+      {
+        area: "스미냑", name: "Courtyard by Marriott Bali Seminyak", image: image.terrace,
+        tags: ["체인", "안정감", "해변 접근"],
+        price: "8/28 체크인, 3박 Agoda 확인",
+        memo: "특별함보다 안정적인 운영과 서비스 예측 가능성을 중시할 때 보는 후보입니다.",
+        good: "체인 호텔이라 서비스 편차가 비교적 작고, 스미냑 해변 접근도 무난합니다.",
+        bad: "발리다운 개성은 약할 수 있습니다. 가격이 높게 뜨면 Kanvaz나 Amadea와 비교해야 합니다.",
+        official: agodaUrl("Courtyard by Marriott Bali Seminyak", "2026-08-28", 3),
+        map: mapsSearch("Courtyard by Marriott Bali Seminyak")
       }
     ];
 
@@ -895,48 +1068,60 @@
         tags: ["해변", "중급", "위치"],
         price: "예상 1박 18만~40만 원",
         memo: "사누르 해변 접근성과 가격 균형이 좋은 후보입니다. 마지막 날 짐 보관 후 산책/식사 동선을 만들기 쉽습니다.",
-        official: "https://www.expedia.com/Hotel-Search?destination=Griya%20Santrian%20Sanur",
-        map: "https://www.agoda.com/search?text=Griya%20Santrian%20Sanur"
+        good: "해변 접근, 사누르 산책 동선, 마지막 날 식사/짐 보관 운영을 기대하기 좋습니다.",
+        bad: "초신상 리조트 감성은 아닐 수 있어 객실 리노베이션 상태 확인이 필요합니다.",
+        official: agodaUrl("Griya Santrian Sanur", "2026-08-31", 3),
+        map: mapsSearch("Griya Santrian Sanur")
       },
       {
         area: "사누르", name: "Hyatt Regency Bali", image: image.pool,
         tags: ["해변", "대형 리조트", "Hyatt"],
         price: "예상 1박 25만~50만 원",
         memo: "사누르에서 가장 무난한 대형 리조트 후보. 비용을 안정화하면서 해변과 편의성을 챙기기 좋음.",
-        official: "https://www.hyatt.com/hyatt-regency/en-US/dpsbl-hyatt-regency-bali",
-        map: "https://www.expedia.com/Hotel-Search?destination=Hyatt%20Regency%20Bali%20Sanur"
+        good: "대형 리조트 운영 안정감과 해변 접근성이 좋아 마지막 3박을 편하게 쓰기 좋습니다.",
+        bad: "풀빌라 독채 감성은 약합니다. 리조트형 마무리를 원하는지 먼저 판단해야 합니다.",
+        official: agodaUrl("Hyatt Regency Bali Sanur", "2026-08-31", 3),
+        map: mapsSearch("Hyatt Regency Bali Sanur")
       },
       {
         area: "사누르", name: "Sagara Villas and Suites", image: image.villa,
         tags: ["빌라", "중급", "조용함"],
         price: "예상 1박 15만~35만 원",
         memo: "마지막 3박을 풀빌라 느낌으로 가져가되 과한 예산을 피하고 싶을 때 보는 후보입니다.",
-        official: "https://www.trip.com/hotels/list?city=723&searchword=Sagara%20Villas%20and%20Suites%20Sanur",
-        map: "https://www.agoda.com/search?text=Sagara%20Villas%20and%20Suites%20Sanur"
+        good: "사누르의 편한 동선과 빌라형 숙박감을 같이 노릴 수 있습니다.",
+        bad: "해변 바로 앞 대형 리조트보다 공용부와 서비스 규모는 작을 수 있습니다.",
+        official: agodaUrl("Sagara Villas and Suites Sanur", "2026-08-31", 3),
+        map: mapsSearch("Sagara Villas and Suites Sanur")
       },
       {
         area: "Pererenan/Seseh", name: "Seseh/Pererenan 1~2BR Pool Villa", image: image.villa,
         tags: ["에어비앤비", "논뷰", "감성"],
         price: "예상 1박 18만~60만 원",
         memo: "로컬 동네살이와 풀빌라 감성을 가장 잘 살림. 단, 차량 진입, 주변 식당, 짐 보관, 체크아웃 후 샤워 가능 여부를 꼭 확인해야 함.",
-        official: "https://www.airbnb.com/s/Pererenan--Bali--Indonesia/homes?property_type_id%5B%5D=11",
-        map: "https://www.google.com/maps/search/?api=1&query=Pererenan+Bali"
+        good: "감성 풀빌라, 논뷰, 동네살이 느낌을 가장 잘 살릴 수 있습니다.",
+        bad: "개별 숙소 편차가 큽니다. 체크아웃 후 짐 보관/샤워와 차량 진입 가능 여부가 핵심입니다.",
+        official: agodaUrl("Pererenan pool villa Bali", "2026-08-31", 3),
+        map: mapsSearch("Pererenan Bali")
       },
       {
         area: "Seseh", name: "Ersanea Villas Seseh", image: image.pool,
         tags: ["2BR", "프라이빗풀", "해변 근처"],
         price: "예상 1박 25만~60만 원",
         memo: "Seseh Beach 쪽의 독채 풀빌라 후보. 감성형을 고르되 너무 불편하지 않은 숙소를 찾을 때 검토.",
-        official: "https://ersaneavillasseseh.com/",
-        map: "https://www.google.com/maps/search/?api=1&query=Ersanea+Villas+Seseh"
+        good: "Seseh 특유의 조용한 해변/로컬 감성과 프라이빗풀을 같이 노릴 수 있습니다.",
+        bad: "스미냑/공항 이동이 길어질 수 있고, 주변 편의시설이 숙소 위치에 크게 좌우됩니다.",
+        official: agodaUrl("Ersanea Villas Seseh", "2026-08-31", 3),
+        map: mapsSearch("Ersanea Villas Seseh")
       },
       {
         area: "짐바란", name: "Jimbaran Bay 중급 리조트", image: image.beach,
         tags: ["선셋", "공항", "중급"],
         price: "예상 1박 15만~45만 원",
         memo: "울루와뚜보다 공항 접근이 편하고, 해산물/선셋으로 마무리하기 좋습니다. InterContinental/Ayana급이 아니어도 선택지가 많습니다.",
-        official: "https://www.expedia.com/Hotel-Search?destination=Jimbaran%20Bay%20Bali",
-        map: "https://www.agoda.com/search?text=Jimbaran%20Bay%20Bali"
+        good: "출국 전 공항 접근성과 선셋/해산물 저녁 동선이 강합니다.",
+        bad: "스미냑처럼 걷는 재미와 쇼핑 밀도는 낮습니다. 풀빌라 감성도 숙소별 편차가 큽니다.",
+        official: agodaUrl("Jimbaran Bay Bali resort", "2026-08-31", 3),
+        map: mapsSearch("Jimbaran Bay Bali")
       }
     ];
 
@@ -982,23 +1167,39 @@
     }
 
     function renderCards(targetId, resorts) {
-      document.getElementById(targetId).innerHTML = resorts.map((resort) => `
-        <article class="resort-card">
-          <div class="resort-image" style="background-image:url('${resort.image}')"></div>
-          <div class="resort-body">
-            <div class="resort-meta">
-              <span class="chip">${resort.area}</span>
-              ${resort.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
-            </div>
-            <h3>${resort.name}</h3>
-            <p>${resort.memo}</p>
-            <div class="price">${resort.price}</div>
-            <div class="card-actions">
-              <a class="button-link" href="${resort.official}" target="_blank" rel="noopener">공식/예약</a>
-              <a class="button-link" href="${resort.map}" target="_blank" rel="noopener">지도에서 보기</a>
-            </div>
+      const groups = resorts.reduce((acc, resort) => {
+        if (!acc[resort.area]) acc[resort.area] = [];
+        acc[resort.area].push(resort);
+        return acc;
+      }, {});
+      document.getElementById(targetId).innerHTML = Object.entries(groups).map(([area, items]) => `
+        <section class="resort-section">
+          <h3 class="resort-section-title">${area} 숙소 후보 ${items.length}곳</h3>
+          <div class="resort-grid">
+            ${items.map((resort) => `
+              <article class="resort-card">
+                <div class="resort-image" style="background-image:url('${resort.image}')"></div>
+                <div class="resort-body">
+                  <div class="region-title">${resort.area}</div>
+                  <div class="resort-meta">
+                    ${resort.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
+                  </div>
+                  <h3>${resort.name}</h3>
+                  <p>${resort.memo}</p>
+                  <dl>
+                    <div><dt>좋은 점</dt><dd>${resort.good || "위치, 가격, 일정 적합성을 기준으로 검토할 만합니다."}</dd></div>
+                    <div><dt>단점</dt><dd>${resort.bad || "실제 객실 사진, 후기, 추가요금은 예약 전 재확인이 필요합니다."}</dd></div>
+                  </dl>
+                  <div class="price">${resort.price}</div>
+                  <div class="card-actions">
+                    <a class="button-link" href="${resort.official}" target="_blank" rel="noopener">Agoda 일정 확인</a>
+                    <a class="button-link" href="${resort.map}" target="_blank" rel="noopener">Google 지도</a>
+                  </div>
+                </div>
+              </article>
+            `).join("")}
           </div>
-        </article>
+        </section>
       `).join("");
     }
 
@@ -1007,10 +1208,8 @@
         <article class="resort-card">
           <div class="resort-image" style="background-image:url('${area.image}')"></div>
           <div class="resort-body">
-            <div class="resort-meta">
-              <span class="chip">${area.area}</span>
-              ${area.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
-            </div>
+            <div class="region-title">${area.area}</div>
+            <div class="resort-meta">${area.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
             <h3>${area.name}</h3>
             <p>${area.memo}</p>
             <div class="price">${area.price}</div>
@@ -1061,52 +1260,93 @@
           `);
       });
 
-      let routeLine = null;
+      let routeLines = [];
       let routeInfoPopup = null;
+      const segmentColors = ["#2563eb", "#d97706", "#16a34a"];
 
-      async function drawRoute(routeKey) {
-        const route = routes[routeKey];
-        const coords = route.keys.map((key) => [places[key].lat, places[key].lng]);
-        if (routeLine) {
-          map.removeLayer(routeLine);
-        }
+      function clearRouteLayers() {
+        routeLines.forEach((line) => map.removeLayer(line));
+        routeLines = [];
         if (routeInfoPopup) {
           map.removeLayer(routeInfoPopup);
           routeInfoPopup = null;
         }
-        routeLine = L.polyline(coords, {
+      }
+
+      function renderRouteLegend(items, totalKm, totalMinutes) {
+        const totalHr = Math.floor(totalMinutes / 60);
+        const totalMin = Math.round(totalMinutes % 60);
+        document.getElementById("routeLegend").innerHTML = `
+          ${items.map((item, index) => `
+            <div class="legend-item">
+              <span class="legend-line" style="background:${item.color}"></span>
+              <span>${index + 1}. ${item.from} -> ${item.to}</span>
+              <span class="legend-distance">${item.km}km / 약 ${item.time}</span>
+            </div>
+          `).join("")}
+          <div class="legend-item">
+            <span class="legend-line" style="background:#1f2933"></span>
+            <span>총 자동차 이동</span>
+            <span class="legend-distance">${totalKm.toFixed(1)}km / 약 ${totalHr}시간 ${totalMin}분</span>
+          </div>
+        `;
+      }
+
+      async function drawRoute(routeKey) {
+        const route = routes[routeKey];
+        const coords = route.keys.map((key) => [places[key].lat, places[key].lng]);
+        clearRouteLayers();
+        const fallbackLine = L.polyline(coords, {
           color: route.color,
           weight: 5,
           opacity: 0.45,
           dashArray: "8 8"
         }).addTo(map).bindPopup(`${route.title}<br>도로 경로 계산 중`);
+        routeLines.push(fallbackLine);
         map.fitBounds(coords, { padding: [34, 34] });
         renderTimeline(routeKey);
 
-        const coordString = route.keys.map((key) => `${places[key].lng},${places[key].lat}`).join(";");
-        const url = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
+        const segmentResults = [];
+        let totalKm = 0;
+        let totalMinutes = 0;
+        const allRoadCoords = [];
         try {
-          const response = await fetch(url);
-          const data = await response.json();
-          if (!data.routes || !data.routes[0]) return;
-          const osrmRoute = data.routes[0];
-          const roadCoords = osrmRoute.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
-          const km = (osrmRoute.distance / 1000).toFixed(1);
-          const hr = Math.floor(osrmRoute.duration / 3600);
-          const min = Math.round((osrmRoute.duration % 3600) / 60);
-          map.removeLayer(routeLine);
-          routeLine = L.polyline(roadCoords, {
-            color: route.color,
-            weight: 6,
-            opacity: 0.82
-          }).addTo(map).bindPopup(`${route.title}<br>자동차 경로 약 ${km}km, OSRM 기준 약 ${hr}시간 ${min}분`);
+          for (let i = 0; i < route.keys.length - 1; i += 1) {
+            const from = places[route.keys[i]];
+            const to = places[route.keys[i + 1]];
+            const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
+            const response = await fetch(url);
+            const data = await response.json();
+            if (!data.routes || !data.routes[0]) throw new Error("No route");
+            const osrmRoute = data.routes[0];
+            const roadCoords = osrmRoute.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+            const km = osrmRoute.distance / 1000;
+            const minutes = osrmRoute.duration / 60;
+            totalKm += km;
+            totalMinutes += minutes;
+            allRoadCoords.push(...roadCoords);
+            const hr = Math.floor(minutes / 60);
+            const min = Math.round(minutes % 60);
+            const time = hr > 0 ? `${hr}시간 ${min}분` : `${min}분`;
+            segmentResults.push({ from: from.name, to: to.name, km: km.toFixed(1), time, color: segmentColors[i] });
+            const line = L.polyline(roadCoords, {
+              color: segmentColors[i],
+              weight: 7,
+              opacity: 0.9
+            }).addTo(map).bindPopup(`${i + 1}. ${from.name} -> ${to.name}<br>${km.toFixed(1)}km / 약 ${time}`);
+            routeLines.push(line);
+          }
+          map.removeLayer(fallbackLine);
+          routeLines = routeLines.filter((line) => line !== fallbackLine);
+          renderRouteLegend(segmentResults, totalKm, totalMinutes);
           routeInfoPopup = L.popup({ closeButton: false, autoClose: false, closeOnClick: false })
-            .setLatLng(roadCoords[Math.floor(roadCoords.length / 2)])
-            .setContent(`자동차 경로<br><strong>${km}km / 약 ${hr}시간 ${min}분</strong>`)
+            .setLatLng(allRoadCoords[Math.floor(allRoadCoords.length / 2)])
+            .setContent(`총 자동차 이동<br><strong>${totalKm.toFixed(1)}km / 약 ${Math.floor(totalMinutes / 60)}시간 ${Math.round(totalMinutes % 60)}분</strong>`)
             .openOn(map);
-          map.fitBounds(roadCoords, { padding: [34, 34] });
+          map.fitBounds(allRoadCoords, { padding: [34, 34] });
         } catch (error) {
-          routeLine.bindPopup(`${route.title}<br>도로 경로 계산 실패. 점선은 직선 연결입니다.`);
+          fallbackLine.bindPopup(`${route.title}<br>도로 경로 계산 실패. 점선은 직선 연결입니다.`);
+          document.getElementById("routeLegend").innerHTML = `<div>도로 경로 계산 실패. 지도에는 직선 연결만 표시됩니다.</div>`;
         }
       }
 
@@ -1123,5 +1363,4 @@
   </script>
 </body>
 </html>
-
 
