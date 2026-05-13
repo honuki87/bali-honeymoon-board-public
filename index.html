@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>발리 신혼여행 검토보드</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --ink: #1f2933;
+      --muted: #64748b;
+      --line: #d8dee6;
+      --paper: #f7f3eb;
+      --panel: #ffffff;
+      --forest: #6f8f5e;
+      --coral: #c96d55;
+      --blue: #3f7f9a;
+      --teal: #4f8a83;
+      --plum: #7c5d86;
+      --gold: #c49a4a;
+      --shadow: 0 16px 42px rgba(31, 41, 51, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      border-bottom: 2px solid rgba(31, 41, 51, 0.14);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .flight,
+    .panel,
+    .option,
+    .resort-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .flight {
+      min-width: 330px;
+      padding: 16px;
+    }
+
+    .flight strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .flight-row {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid #edf0f3;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .flight-row:first-of-type {
+      border-top: 0;
+    }
+
+    .label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .page-nav {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px 0 16px;
+      background: linear-gradient(180deg, var(--paper) 0%, rgba(247, 243, 235, 0.92) 100%);
+      backdrop-filter: blur(6px);
+    }
+
+    button,
+    .button-link {
+      border: 1px solid #c7d0da;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      min-height: 44px;
+    }
+
+    button:hover,
+    .button-link:hover {
+      border-color: var(--blue);
+    }
+
+    .page-nav button.active,
+    .route-button.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.05fr) minmax(420px, 0.95fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel h2 {
+      font-size: 20px;
+      padding: 18px 18px 0;
+    }
+
+    .map-wrap {
+      padding: 14px;
+    }
+
+    #baliMap {
+      width: 100%;
+      min-height: 570px;
+      border: 1px solid #c9d4dc;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #d8edf0;
+    }
+
+    .map-fallback {
+      margin-top: 12px;
+      border: 1px solid #e6eaef;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+      background: #fbfcfd;
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border: 3px solid #fff;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(31, 41, 51, 0.35);
+    }
+
+    .leaflet-popup-content {
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: #2563eb;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .route-controls {
+      display: grid;
+      gap: 10px;
+      padding: 18px;
+    }
+
+    .route-button {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 12px;
+      text-align: left;
+      align-items: start;
+    }
+
+    .route-button small {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .route-button.active small {
+      color: #dce8f0;
+    }
+
+    .summary-box {
+      margin: 0 18px 18px;
+      padding: 14px;
+      border: 1px solid #e6eaef;
+      border-radius: 8px;
+      background: #fbfcfd;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+
+    .stay {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr) 62px;
+      gap: 12px;
+      align-items: center;
+      border: 1px solid #e6eaef;
+      border-left: 8px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfd;
+    }
+
+    .stay.ubud {
+      border-left-color: var(--forest);
+    }
+
+    .stay.seminyak {
+      border-left-color: var(--coral);
+    }
+
+    .stay.final {
+      border-left-color: var(--teal);
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .stay h3 {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+
+    .stay p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .nights {
+      justify-self: end;
+      border: 1px solid #dbe3ea;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: end;
+      margin: 8px 0 16px;
+    }
+
+    .section-head h2 {
+      font-size: 26px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 860px;
+      margin-top: 8px;
+    }
+
+    .resort-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .resort-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 470px;
+    }
+
+    .resort-image {
+      height: 168px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    .resort-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(31,41,51,0.02), rgba(31,41,51,0.32));
+    }
+
+    .resort-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .resort-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #dae3ea;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      color: #334155;
+      background: #f8fafc;
+      font-weight: 800;
+    }
+
+    .resort-card h3 {
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    .resort-card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .price {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #eef1f4;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .button-link {
+      font-size: 13px;
+      padding: 9px 10px;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 0 18px 18px;
+    }
+
+    .page-arrows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 0;
+    }
+
+    @media (max-width: 1040px) {
+      main {
+        padding: 18px;
+      }
+
+      header,
+      .layout,
+      .resort-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flight {
+        min-width: 0;
+      }
+
+      #baliMap {
+        min-height: 480px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding-bottom: 82px;
+      }
+
+      main {
+        padding: 14px;
+      }
+
+      header {
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .flight {
+        padding: 12px;
+      }
+
+      .flight-row {
+        grid-template-columns: 58px 1fr;
+        font-size: 13px;
+      }
+
+      .page-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: auto;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px;
+        border-top: 1px solid rgba(31, 41, 51, 0.14);
+        background: rgba(247, 243, 235, 0.96);
+      }
+
+      .page-nav button {
+        min-height: 54px;
+        padding: 8px 6px;
+        font-size: 11px;
+        line-height: 1.25;
+      }
+
+      .panel h2 {
+        font-size: 18px;
+        padding: 14px 14px 0;
+      }
+
+      .map-wrap {
+        padding: 10px;
+      }
+
+      #baliMap {
+        min-height: 390px;
+      }
+
+      .map-fallback,
+      .note {
+        font-size: 12px;
+      }
+
+      .route-controls {
+        padding: 14px;
+      }
+
+      .route-button {
+        padding: 12px;
+      }
+
+      .summary-box {
+        margin: 0 14px 14px;
+        font-size: 13px;
+      }
+
+      .timeline {
+        padding: 0 14px 14px;
+      }
+
+      .stay {
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+
+      .stay .date {
+        grid-column: 1 / -1;
+      }
+
+      .nights {
+        align-self: start;
+      }
+
+      .section-head {
+        display: block;
+        margin-top: 4px;
+      }
+
+      .section-head h2 {
+        font-size: 23px;
+      }
+
+      .section-head p {
+        font-size: 13px;
+      }
+
+      .resort-card {
+        min-height: 0;
+      }
+
+      .resort-image {
+        height: 150px;
+      }
+
+      .resort-body {
+        padding: 14px;
+      }
+
+      .resort-card h3 {
+        font-size: 18px;
+      }
+
+      .resort-card p,
+      .price {
+        font-size: 13px;
+      }
+
+      .page-nav,
+      .page-arrows,
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .page-nav {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .route-button {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      main {
+        max-width: none;
+        padding: 14mm;
+      }
+
+      .page {
+        display: block;
+        break-after: page;
+      }
+
+      .page-nav,
+      .page-arrows {
+        display: none;
+      }
+
+      .panel,
+      .resort-card,
+      .flight {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>발리 신혼여행 일정 검토보드</h1>
+        <p class="subtitle">2026.08.24 밤 도착, 2026.09.04 새벽 출국 기준. 버튼으로 동선을 바꿔보고, 다음 페이지에서 지역별 숙소 후보를 비교합니다.</p>
+      </div>
+      <section class="flight" aria-label="항공 정보">
+        <strong>항공 정보</strong>
+        <div class="flight-row">
+          <div class="label">입국</div>
+          <div>8/24 월 밤 발리 도착</div>
+        </div>
+        <div class="flight-row">
+          <div class="label">귀국</div>
+          <div>9/4 금 오전 인천 도착</div>
+        </div>
+        <div class="flight-row">
+          <div class="label">숙박</div>
+          <div>총 10박. 마지막 날은 짐 보관 후 밤 공항 이동.</div>
+        </div>
+      </section>
+    </header>
+
+    <nav class="page-nav" aria-label="페이지 이동">
+      <button class="page-tab active" data-page="routePage">1. 동선 선택</button>
+      <button class="page-tab" data-page="areaPage">2. 스미냑 대체지</button>
+      <button class="page-tab" data-page="coreStayPage">3. 숙소 후보</button>
+      <button class="page-tab" data-page="finalStayPage">4. 마지막 지역 숙소</button>
+    </nav>
+
+    <section class="page active" id="routePage">
+      <section class="layout">
+        <article class="panel">
+          <h2>지도와 동선</h2>
+          <div class="map-wrap">
+            <div id="baliMap" role="img" aria-label="발리 주요 지역 핀과 선택 동선"></div>
+            <div class="map-fallback">
+              지도 로딩이 안 되면 기본 동선은 DPS 공항/Tuban -> 우붓 -> 스미냑 -> 사누르입니다.
+            </div>
+          </div>
+          <p class="note">핀은 실제 좌표 기반입니다. 선은 계획 검토용이며, 실제 차량 경로와 소요 시간은 교통 상황에 따라 달라집니다.</p>
+        </article>
+
+        <article class="panel">
+          <h2>동선안 선택</h2>
+          <div class="route-controls">
+            <button class="route-button active" data-route="sanur">
+              <span>안정형</span>
+              <small>공항 1박 -> 우붓 3박 -> 스미냑 3박 -> 사누르 3박</small>
+            </button>
+            <button class="route-button" data-route="seseh">
+              <span>감성형</span>
+              <small>공항 1박 -> 우붓 3박 -> 스미냑 3박 -> Pererenan/Seseh 3박</small>
+            </button>
+            <button class="route-button" data-route="uluwatu">
+              <span>그림형</span>
+              <small>공항 1박 -> 우붓 3박 -> 스미냑 3박 -> 짐바란/울루와뚜 3박</small>
+            </button>
+          </div>
+          <div class="summary-box" id="routeSummary"></div>
+          <div class="timeline" id="timeline"></div>
+        </article>
+      </section>
+
+      <div class="page-arrows">
+        <button class="page-tab" data-page="areaPage">다음: 스미냑 대체지 비교</button>
+        <button class="page-tab" data-page="finalStayPage">마지막 지역 숙소 바로 보기</button>
+      </div>
+    </section>
+
+    <section class="page" id="areaPage">
+      <div class="section-head">
+        <div>
+          <h2>스미냑과 대체 지역 비교</h2>
+          <p>우붓은 거의 확정으로 두고, 중간 2~3박을 어디에 둘지 비교합니다. 기준은 먹거리, 놀거리, 쇼핑, 해변, 이동 편의, 로컬감, 신혼여행 적합도입니다.</p>
+        </div>
+      </div>
+      <div class="resort-grid" id="areaCards"></div>
+      <div class="page-arrows">
+        <button class="page-tab" data-page="routePage">이전: 동선 선택</button>
+        <button class="page-tab" data-page="coreStayPage">다음: 숙소 후보</button>
+      </div>
+    </section>
+
+    <section class="page" id="coreStayPage">
+      <div class="section-head">
+        <div>
+          <h2>숙소 후보</h2>
+          <p>고가 리조트만 보이지 않도록 중급/가성비 후보를 섞었습니다. 가격은 2026년 8월 성수기 변동을 감안한 대략 범위이며, 카드의 예약 플랫폼 링크에서 같은 날짜로 다시 확인해야 합니다.</p>
+        </div>
+      </div>
+      <div class="resort-grid" id="coreResorts"></div>
+      <div class="page-arrows">
+        <button class="page-tab" data-page="areaPage">이전: 스미냑 대체지</button>
+        <button class="page-tab" data-page="finalStayPage">다음: 마지막 지역 숙소</button>
+      </div>
+    </section>
+
+    <section class="page" id="finalStayPage">
+      <div class="section-head">
+        <div>
+          <h2>마지막 3박 숙소 후보</h2>
+          <p>마지막 날은 추가 1박 없이 체크아웃 후 짐 보관을 전제로 봅니다. 그래서 공항 접근성, 체크아웃 후 샤워/스파 가능성, 풀빌라 감성의 균형이 중요합니다.</p>
+        </div>
+      </div>
+      <div class="resort-grid" id="finalResorts"></div>
+      <div class="page-arrows">
+        <button class="page-tab" data-page="coreStayPage">이전: 우붓/스미냑 숙소</button>
+        <button class="page-tab" data-page="routePage">처음: 동선 선택</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const places = {
+      airport: { name: "DPS 공항 / Tuban", stay: "8/24 1박", memo: "밤 도착 후 가까운 숙소에서 회복", lat: -8.74817, lng: 115.16730, color: "#3f7f9a" },
+      ubud: { name: "우붓", stay: "8/25~8/28 3박", memo: "리조트, 정글풀, 스파, 라이스테라스", lat: -8.50685, lng: 115.26248, color: "#6f8f5e" },
+      seminyak: { name: "스미냑", stay: "8/28~8/31 3박", memo: "맛집, 카페, 쇼핑, 선셋, 비치클럽", lat: -8.69129, lng: 115.16817, color: "#c96d55" },
+      sanur: { name: "사누르", stay: "8/31~9/3 3박", memo: "안정형 마지막 후보. 조용하고 공항 접근이 편함", lat: -8.69319, lng: 115.26249, color: "#4f8a83" },
+      seseh: { name: "Pererenan / Seseh", stay: "8/31~9/3 3박", memo: "논뷰, 감성 에어비앤비, 짱구 접근. 교통은 주의", lat: -8.64040, lng: 115.11790, color: "#7c5d86" },
+      uluwatu: { name: "짐바란 / 울루와뚜", stay: "8/31~9/3 3박", memo: "선셋, 절벽뷰, 휴양 감성. 로컬감은 약함", lat: -8.80622, lng: 115.11750, color: "#c49a4a" }
+    };
+
+    const routes = {
+      sanur: {
+        title: "안정형: 사누르 마무리",
+        summary: "현재 1순위입니다. 우붓에서 리조트 휴양, 스미냑에서 맛집/선셋, 마지막 사누르에서 조용한 풀빌라와 공항 접근성을 챙기는 구성입니다.",
+        keys: ["airport", "ubud", "seminyak", "sanur"],
+        color: "#1f2933",
+        final: "사누르"
+      },
+      seseh: {
+        title: "감성형: Pererenan/Seseh 마무리",
+        summary: "풀빌라와 동네살이 감성을 가장 살리는 안입니다. 대신 마지막 날 공항 이동은 여유 있게 잡아야 하고, 숙소 위치 검증이 중요합니다.",
+        keys: ["airport", "ubud", "seminyak", "seseh"],
+        color: "#7c5d86",
+        final: "Pererenan/Seseh"
+      },
+      uluwatu: {
+        title: "그림형: 짐바란/울루와뚜 마무리",
+        summary: "선셋, 절벽뷰, 고급 휴양 그림이 가장 강합니다. 로컬 동네살이 느낌은 약하지만 신혼여행 비주얼은 좋습니다.",
+        keys: ["airport", "ubud", "seminyak", "uluwatu"],
+        color: "#c49a4a",
+        final: "짐바란/울루와뚜"
+      }
+    };
+
+    const staysBase = [
+      { date: "8/24<br>월", place: "공항 근처/Tuban", detail: "밤 도착 후 가까운 가성비 숙소에서 회복.", nights: "1박", cls: "" },
+      { date: "8/25~8/28<br>화~금", place: "우붓", detail: "리조트, 정글풀, 스파, 라이스테라스, 우붓 왕궁/시장.", nights: "3박", cls: "ubud" },
+      { date: "8/28~8/31<br>금~월", place: "스미냑", detail: "맛집, 카페, 쇼핑, 선셋, 비치클럽. 짱구나 울루와뚜 반나절 선택 가능.", nights: "3박", cls: "seminyak" }
+    ];
+
+    const image = {
+      ubud: "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=900&q=80",
+      seminyak: "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=900&q=80",
+      sanur: "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?auto=format&fit=crop&w=900&q=80",
+      villa: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=80",
+      beach: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+      city: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=900&q=80",
+      food: "https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=900&q=80",
+      pool: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=80"
+    };
+
+    const areaCards = [
+      {
+        area: "스미냑", name: "가장 무난한 중간 거점", image: image.food,
+        tags: ["먹거리 강함", "쇼핑", "선셋"],
+        price: "추천 체류: 2~3박",
+        memo: "레스토랑, 카페, 비치클럽, 쇼핑이 촘촘해서 첫 발리 중간 거점으로 안전합니다. 단점은 상업적이고 로컬감이 약하다는 점입니다.",
+        official: "https://www.google.com/maps/search/Seminyak+restaurants+shopping+beach+clubs",
+        map: "https://www.google.com/maps/search/?api=1&query=Seminyak+Bali"
+      },
+      {
+        area: "짱구/Pererenan", name: "감성 카페와 풀빌라형 대체지", image: image.villa,
+        tags: ["카페", "서핑", "논뷰"],
+        price: "추천 체류: 2~3박",
+        memo: "힙한 카페, 서핑, 풀빌라 감성이 좋습니다. Pererenan/Seseh는 짱구보다 덜 복잡하지만 교통과 위치 편차가 큽니다.",
+        official: "https://www.google.com/maps/search/Canggu+Pererenan+cafes+beach+clubs",
+        map: "https://www.google.com/maps/search/?api=1&query=Pererenan+Bali"
+      },
+      {
+        area: "사누르", name: "조용한 해변과 로컬 식당", image: image.sanur,
+        tags: ["조용함", "산책", "공항 편함"],
+        price: "추천 체류: 2~4박",
+        memo: "밤문화보다 해변 산책, 로컬 식당, 마사지, 편한 이동에 강합니다. 스미냑의 대체라기보다 마지막 마무리 지역으로 더 좋습니다.",
+        official: "https://www.google.com/maps/search/Sanur+restaurants+beach+walk+Bali",
+        map: "https://www.google.com/maps/search/?api=1&query=Sanur+Bali"
+      },
+      {
+        area: "짐바란", name: "공항 가까운 선셋/해산물", image: image.beach,
+        tags: ["선셋", "해산물", "공항"],
+        price: "추천 체류: 1~2박",
+        memo: "공항 접근과 선셋 해산물은 좋지만, 스미냑처럼 먹거리/쇼핑/놀거리 밀도는 낮습니다. 마지막 밤에 강한 후보입니다.",
+        official: "https://www.google.com/maps/search/Jimbaran+seafood+sunset+Bali",
+        map: "https://www.google.com/maps/search/?api=1&query=Jimbaran+Bali"
+      },
+      {
+        area: "울루와뚜", name: "절벽뷰와 비치클럽", image: image.pool,
+        tags: ["절벽뷰", "비치클럽", "휴양"],
+        price: "추천 체류: 2~3박",
+        memo: "신혼여행 비주얼은 가장 강합니다. 하지만 식당/쇼핑을 걸어서 해결하기 어렵고, 숙소 위치에 따라 이동 스트레스가 큽니다.",
+        official: "https://www.google.com/maps/search/Uluwatu+beach+club+restaurants",
+        map: "https://www.google.com/maps/search/?api=1&query=Uluwatu+Bali"
+      },
+      {
+        area: "누사두아", name: "깔끔한 리조트 휴양 대체지", image: image.beach,
+        tags: ["리조트", "수영", "편안함"],
+        price: "추천 체류: 2~3박",
+        memo: "바다 수영과 대형 리조트 편의가 좋습니다. 대신 로컬감과 개성은 약해서, 이미 우붓 리조트가 있다면 우선순위는 낮습니다.",
+        official: "https://www.google.com/maps/search/Nusa+Dua+resorts+restaurants+Bali",
+        map: "https://www.google.com/maps/search/?api=1&query=Nusa+Dua+Bali"
+      }
+    ];
+
+    const coreResorts = [
+      {
+        area: "우붓", name: "Bisma Eight Ubud", image: image.pool,
+        tags: ["부티크", "중심 접근", "Expedia/Agoda 확인"],
+        price: "Expedia 최근가 예시: 약 $233부터, 날짜 재확인",
+        memo: "우붓 중심 접근성과 정글풀 감성이 균형적입니다. Expedia/Agoda에 후기와 객실 사진이 충분해 교차 확인하기 좋습니다.",
+        official: "https://www.expedia.com/Ubud-Hotels-Bisma-Eight-Ubud.h9439677.Hotel-Information",
+        map: "https://www.agoda.com/search?text=Bisma%20Eight%20Ubud"
+      },
+      {
+        area: "우붓", name: "Adiwana Bisma Ubud", image: image.ubud,
+        tags: ["중급", "위치", "Trip/Agoda 확인"],
+        price: "예상 1박 20만~45만 원",
+        memo: "Bisma 지역의 중급 리조트 후보입니다. 우붓 중심 접근성과 가격 균형을 우선할 때 확인할 만합니다.",
+        official: "https://www.trip.com/hotels/list?city=723&searchword=Adiwana%20Bisma%20Ubud",
+        map: "https://www.agoda.com/search?text=Adiwana%20Bisma%20Ubud"
+      },
+      {
+        area: "우붓", name: "Maya Ubud Resort & Spa", image: image.pool,
+        tags: ["리조트", "스파", "공식/OTA 확인"],
+        price: "예상 1박 30만~70만 원",
+        memo: "우붓 리조트다운 자연감과 스파를 원할 때 안정적인 후보. 리조트 안에서 쉬는 날을 만들기 좋음.",
+        official: "https://www.mayaresorts.com/ubud/",
+        map: "https://www.expedia.com/Hotel-Search?destination=Maya%20Ubud%20Resort%20and%20Spa"
+      },
+      {
+        area: "스미냑", name: "Kanvaz Village Resort Seminyak", image: image.city,
+        tags: ["중급", "Petitenget", "Agoda 확인"],
+        price: "예상 1박 15만~30만 원",
+        memo: "스미냑을 유지하되 과한 예산을 피하려면 현실적인 후보입니다. Petitenget 위치라 먹거리 접근성이 좋습니다.",
+        official: "https://www.kanvaz.space/",
+        map: "https://www.agoda.com/search?text=Kanvaz%20Village%20Resort%20Seminyak"
+      },
+      {
+        area: "스미냑", name: "Lloyd's Inn Bali", image: image.pool,
+        tags: ["가성비", "디자인", "OTA 확인"],
+        price: "예상 1박 10만~25만 원",
+        memo: "비교적 합리적인 디자인 호텔 후보입니다. 풀빌라 예산을 마지막 지역에 남기고 싶을 때 검토합니다.",
+        official: "https://www.trip.com/hotels/list?city=723&searchword=Lloyd%27s%20Inn%20Bali",
+        map: "https://www.agoda.com/search?text=Lloyd%27s%20Inn%20Bali"
+      },
+      {
+        area: "스미냑", name: "Amadea Resort & Villas Seminyak", image: image.seminyak,
+        tags: ["가성비", "Eat Street", "Expedia 확인"],
+        price: "예상 1박 12만~28만 원",
+        memo: "스미냑 중심부 접근성을 우선할 때 보는 후보입니다. 고급 리조트보다 위치와 가격에 초점을 둡니다.",
+        official: "https://www.expedia.com/Hotel-Search?destination=Amadea%20Resort%20Villas%20Seminyak",
+        map: "https://www.agoda.com/search?text=Amadea%20Resort%20Villas%20Seminyak"
+      }
+    ];
+
+    const finalResorts = [
+      {
+        area: "사누르", name: "Griya Santrian", image: image.sanur,
+        tags: ["해변", "중급", "위치"],
+        price: "예상 1박 18만~40만 원",
+        memo: "사누르 해변 접근성과 가격 균형이 좋은 후보입니다. 마지막 날 짐 보관 후 산책/식사 동선을 만들기 쉽습니다.",
+        official: "https://www.expedia.com/Hotel-Search?destination=Griya%20Santrian%20Sanur",
+        map: "https://www.agoda.com/search?text=Griya%20Santrian%20Sanur"
+      },
+      {
+        area: "사누르", name: "Hyatt Regency Bali", image: image.pool,
+        tags: ["해변", "대형 리조트", "Hyatt"],
+        price: "예상 1박 25만~50만 원",
+        memo: "사누르에서 가장 무난한 대형 리조트 후보. 비용을 안정화하면서 해변과 편의성을 챙기기 좋음.",
+        official: "https://www.hyatt.com/hyatt-regency/en-US/dpsbl-hyatt-regency-bali",
+        map: "https://www.expedia.com/Hotel-Search?destination=Hyatt%20Regency%20Bali%20Sanur"
+      },
+      {
+        area: "사누르", name: "Sagara Villas and Suites", image: image.villa,
+        tags: ["빌라", "중급", "조용함"],
+        price: "예상 1박 15만~35만 원",
+        memo: "마지막 3박을 풀빌라 느낌으로 가져가되 과한 예산을 피하고 싶을 때 보는 후보입니다.",
+        official: "https://www.trip.com/hotels/list?city=723&searchword=Sagara%20Villas%20and%20Suites%20Sanur",
+        map: "https://www.agoda.com/search?text=Sagara%20Villas%20and%20Suites%20Sanur"
+      },
+      {
+        area: "Pererenan/Seseh", name: "Seseh/Pererenan 1~2BR Pool Villa", image: image.villa,
+        tags: ["에어비앤비", "논뷰", "감성"],
+        price: "예상 1박 18만~60만 원",
+        memo: "로컬 동네살이와 풀빌라 감성을 가장 잘 살림. 단, 차량 진입, 주변 식당, 짐 보관, 체크아웃 후 샤워 가능 여부를 꼭 확인해야 함.",
+        official: "https://www.airbnb.com/s/Pererenan--Bali--Indonesia/homes?property_type_id%5B%5D=11",
+        map: "https://www.google.com/maps/search/?api=1&query=Pererenan+Bali"
+      },
+      {
+        area: "Seseh", name: "Ersanea Villas Seseh", image: image.pool,
+        tags: ["2BR", "프라이빗풀", "해변 근처"],
+        price: "예상 1박 25만~60만 원",
+        memo: "Seseh Beach 쪽의 독채 풀빌라 후보. 감성형을 고르되 너무 불편하지 않은 숙소를 찾을 때 검토.",
+        official: "https://ersaneavillasseseh.com/",
+        map: "https://www.google.com/maps/search/?api=1&query=Ersanea+Villas+Seseh"
+      },
+      {
+        area: "짐바란", name: "Jimbaran Bay 중급 리조트", image: image.beach,
+        tags: ["선셋", "공항", "중급"],
+        price: "예상 1박 15만~45만 원",
+        memo: "울루와뚜보다 공항 접근이 편하고, 해산물/선셋으로 마무리하기 좋습니다. InterContinental/Ayana급이 아니어도 선택지가 많습니다.",
+        official: "https://www.expedia.com/Hotel-Search?destination=Jimbaran%20Bay%20Bali",
+        map: "https://www.agoda.com/search?text=Jimbaran%20Bay%20Bali"
+      }
+    ];
+
+    function googleMapsLink(place) {
+      return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}`;
+    }
+
+    function makeIcon(color) {
+      return L.divIcon({
+        className: "",
+        html: `<div class="pin-dot" style="background:${color}"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9],
+        popupAnchor: [0, -8]
+      });
+    }
+
+    function renderTimeline(routeKey) {
+      const route = routes[routeKey];
+      const finalPlace = places[route.keys[3]];
+      const stays = [
+        ...staysBase,
+        {
+          date: "8/31~9/3<br>월~목",
+          place: route.final,
+          detail: `${finalPlace.memo} 체크아웃 후 짐 보관을 전제로 마지막 날 밤 공항 이동.`,
+          nights: "3박",
+          cls: "final"
+        }
+      ];
+
+      document.getElementById("routeSummary").innerHTML = `<strong>${route.title}</strong><br>${route.summary}`;
+      document.getElementById("timeline").innerHTML = stays.map((stay) => `
+        <section class="stay ${stay.cls}">
+          <div class="date">${stay.date}</div>
+          <div>
+            <h3>${stay.place}</h3>
+            <p>${stay.detail}</p>
+          </div>
+          <div class="nights">${stay.nights}</div>
+        </section>
+      `).join("");
+    }
+
+    function renderCards(targetId, resorts) {
+      document.getElementById(targetId).innerHTML = resorts.map((resort) => `
+        <article class="resort-card">
+          <div class="resort-image" style="background-image:url('${resort.image}')"></div>
+          <div class="resort-body">
+            <div class="resort-meta">
+              <span class="chip">${resort.area}</span>
+              ${resort.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
+            </div>
+            <h3>${resort.name}</h3>
+            <p>${resort.memo}</p>
+            <div class="price">${resort.price}</div>
+            <div class="card-actions">
+              <a class="button-link" href="${resort.official}" target="_blank" rel="noopener">공식/예약</a>
+              <a class="button-link" href="${resort.map}" target="_blank" rel="noopener">지도에서 보기</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderAreaCards() {
+      document.getElementById("areaCards").innerHTML = areaCards.map((area) => `
+        <article class="resort-card">
+          <div class="resort-image" style="background-image:url('${area.image}')"></div>
+          <div class="resort-body">
+            <div class="resort-meta">
+              <span class="chip">${area.area}</span>
+              ${area.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}
+            </div>
+            <h3>${area.name}</h3>
+            <p>${area.memo}</p>
+            <div class="price">${area.price}</div>
+            <div class="card-actions">
+              <a class="button-link" href="${area.official}" target="_blank" rel="noopener">먹거리/놀거리</a>
+              <a class="button-link" href="${area.map}" target="_blank" rel="noopener">지도에서 보기</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll(".page").forEach((page) => page.classList.toggle("active", page.id === pageId));
+      document.querySelectorAll(".page-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.page === pageId));
+      if (pageId === "routePage" && window.baliLeafletMap) {
+        setTimeout(() => window.baliLeafletMap.invalidateSize(), 80);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".page-tab").forEach((button) => {
+      button.addEventListener("click", () => showPage(button.dataset.page));
+    });
+
+    renderCards("coreResorts", coreResorts);
+    renderCards("finalResorts", finalResorts);
+    renderAreaCards();
+    renderTimeline("sanur");
+
+    if (window.L) {
+      const map = L.map("baliMap", { scrollWheelZoom: false });
+      window.baliLeafletMap = map;
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      Object.values(places).forEach((place) => {
+        L.marker([place.lat, place.lng], { icon: makeIcon(place.color) })
+          .addTo(map)
+          .bindPopup(`
+            <strong>${place.name}</strong><br>
+            ${place.stay}<br>
+            ${place.memo}<br>
+            <a class="map-link" href="${googleMapsLink(place)}" target="_blank" rel="noopener">Google Maps에서 열기</a>
+          `);
+      });
+
+      let routeLine = null;
+      let routeInfoPopup = null;
+
+      async function drawRoute(routeKey) {
+        const route = routes[routeKey];
+        const coords = route.keys.map((key) => [places[key].lat, places[key].lng]);
+        if (routeLine) {
+          map.removeLayer(routeLine);
+        }
+        if (routeInfoPopup) {
+          map.removeLayer(routeInfoPopup);
+          routeInfoPopup = null;
+        }
+        routeLine = L.polyline(coords, {
+          color: route.color,
+          weight: 5,
+          opacity: 0.45,
+          dashArray: "8 8"
+        }).addTo(map).bindPopup(`${route.title}<br>도로 경로 계산 중`);
+        map.fitBounds(coords, { padding: [34, 34] });
+        renderTimeline(routeKey);
+
+        const coordString = route.keys.map((key) => `${places[key].lng},${places[key].lat}`).join(";");
+        const url = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+          if (!data.routes || !data.routes[0]) return;
+          const osrmRoute = data.routes[0];
+          const roadCoords = osrmRoute.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+          const km = (osrmRoute.distance / 1000).toFixed(1);
+          const hr = Math.floor(osrmRoute.duration / 3600);
+          const min = Math.round((osrmRoute.duration % 3600) / 60);
+          map.removeLayer(routeLine);
+          routeLine = L.polyline(roadCoords, {
+            color: route.color,
+            weight: 6,
+            opacity: 0.82
+          }).addTo(map).bindPopup(`${route.title}<br>자동차 경로 약 ${km}km, OSRM 기준 약 ${hr}시간 ${min}분`);
+          routeInfoPopup = L.popup({ closeButton: false, autoClose: false, closeOnClick: false })
+            .setLatLng(roadCoords[Math.floor(roadCoords.length / 2)])
+            .setContent(`자동차 경로<br><strong>${km}km / 약 ${hr}시간 ${min}분</strong>`)
+            .openOn(map);
+          map.fitBounds(roadCoords, { padding: [34, 34] });
+        } catch (error) {
+          routeLine.bindPopup(`${route.title}<br>도로 경로 계산 실패. 점선은 직선 연결입니다.`);
+        }
+      }
+
+      document.querySelectorAll(".route-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".route-button").forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          drawRoute(button.dataset.route);
+        });
+      });
+
+      drawRoute("sanur");
+    }
+  </script>
+</body>
+</html>
+
+
